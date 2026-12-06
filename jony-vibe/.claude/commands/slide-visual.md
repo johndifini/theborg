@@ -15,7 +15,7 @@ Create one original illustration for the slide identified by `$ARGUMENTS`. The c
 
 ## Art direction
 
-Follow the deck's own brand or template when supplied. Otherwise read the Slide Deck System in `jony-vibe/AGENTS.md` and take the canvas and every color from it: the background, the text color, and the green, orange, and blue accents in their fixed roles. Copy the current hex codes from that section into the visual prompt; never reuse codes from memory or an earlier image. These deck colors replace the legacy social-post greens and oranges.
+Follow the deck's own brand or template when supplied. Otherwise read the Slide Deck System in `jony-vibe/AGENTS.md` and take the canvas and every color from it: the background, the text color, and the green, orange, and blue accents in their fixed roles. Copy the current hex codes from that section into the visual prompt; never reuse codes from memory or an earlier image.
 
 Make green the illustration's main accent by default. When the slide's statement is negative (e.g., "Two wrong owners."), make orange the main accent instead, so the image matches the slide's own accent color.
 
