@@ -12,6 +12,11 @@
 #   .bin/install-scheduled-tasks.sh           write plists to ~/Library/LaunchAgents
 #   .bin/install-scheduled-tasks.sh --print   print to stdout, write nothing
 #   .bin/install-scheduled-tasks.sh --load    write, then (re)register with launchd
+#
+# Add `--role macbook` (before or after the mode flag) on the MacBook to
+# install only the MACBOOK_TASKS table below instead of the Studio's jobs.
+# The default role is `studio`. Each machine runs the installer for its own
+# role, so a job never fires on both.
 set -euo pipefail
 
 # Body wrapped in main() for the same reason as run-scheduled-task.sh: bash reads
@@ -28,15 +33,34 @@ set -euo pipefail
 main() {
 
 MODE="write"
-case "${1:-}" in
-  --print) MODE="print" ;;
-  --load)  MODE="load" ;;
-  "")      MODE="write" ;;
-  *) echo "usage: $(basename "$0") [--print|--load]" >&2; exit 64 ;;
-esac
+ROLE="studio"
+usage() { echo "usage: $(basename "$0") [--print|--load] [--role studio|macbook]" >&2; exit 64; }
+while (( $# > 0 )); do
+  case "$1" in
+    --print) MODE="print" ;;
+    --load)  MODE="load" ;;
+    --role)  [[ $# -ge 2 ]] || usage; ROLE="$2"; shift ;;
+    --role=*) ROLE="${1#--role=}" ;;
+    *) usage ;;
+  esac
+  shift
+done
+case "$ROLE" in studio|macbook) ;; *) echo "unknown role: $ROLE" >&2; usage ;; esac
 
 BORG_ROOT="${BORG_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 LAUNCH_AGENTS="$HOME/Library/LaunchAgents"
+
+# Where launchd sends a job's stdout/stderr. Studio jobs log inside the
+# workspace (<agent>/.claude/scheduled/logs/). Jobs on any other machine log
+# outside it, because the workspace is Drive-synced and two machines appending
+# to the same launchd.out would collide.
+log_dir_for() {
+  if [[ "$ROLE" == "studio" ]]; then
+    printf '%s\n' "$BORG_ROOT/$1/.claude/scheduled/logs"
+  else
+    printf '%s\n' "$HOME/Library/Logs/theborg"
+  fi
+}
 
 # Task table: <agent>|<task-name>|<schedule-id>|<kind>[|<target>]
 # task-name becomes the launchd label com.theborg.<task-name>. schedule-id is
@@ -104,6 +128,15 @@ TASKS=(
   "financial-mgr-warrenbotfett|financial-mgr-warrenbotfett-ai-sleeve-monthly|month-first5-17-00|prompt"
 )
 
+# Jobs installed only by `--role macbook`. Same row format. Repo .conf tasks and
+# private task tables below are Studio-only and are not read for this role.
+MACBOOK_TASKS=(
+  # Copies this machine's Claude Code and Codex transcripts to the Studio's
+  # ~/.claude-remote/macbook/ so c4po-retro can harvest them. Model-less.
+  "c4po|macbook-transcript-push|hourly|script|.bin/push-transcripts-to-studio.sh"
+)
+[[ "$ROLE" == "macbook" ]] && TASKS=("${MACBOOK_TASKS[@]}")
+
 # Where each row came from, index-aligned with TASKS. Only used to make a bad
 # schedule id actionable: a row from a gitignored private table or a repos/
 # .conf can outlive the schedule_xml() case it names, because the row is
@@ -119,6 +152,7 @@ for _row in "${TASKS[@]}"; do TASK_ORIGINS+=("the TASKS table in this script"); 
 # tracked in The Borg). The same .conf carries the runner's per-task overrides
 # (see run-scheduled-task.sh); here we read only SCHEDULE.
 shopt -s nullglob
+if [[ "$ROLE" == "studio" ]]; then
 for conf in "$BORG_ROOT"/repos/*/.claude/scheduled/*.conf; do
   task="$(basename "$conf" .conf)"
   agent_dir="$(cd "$(dirname "$conf")/../.." && pwd)"   # repos/<name>
@@ -144,6 +178,7 @@ for table in "$BORG_ROOT"/.private/scheduled-tasks/*.tasks; do
     TASK_ORIGINS+=("$table")
   done < "$table"
 done
+fi
 shopt -u nullglob
 
 # Emit one <dict> calendar entry. Args: Key=Value among Day/Weekday/Hour/Minute.
@@ -282,6 +317,12 @@ schedule_xml() {
     every-15-min)
       printf '    <key>StartInterval</key>\n    <integer>900</integer>\n'
       ;;
+    # Hourly, for model-less jobs only, on the same terms as every-15-min:
+    # runs missed during sleep coalesce into one on wake. Used by the
+    # MacBook's transcript push, which only needs to land before the retro.
+    hourly)
+      printf '    <key>StartInterval</key>\n    <integer>3600</integer>\n'
+      ;;
     *)
       echo "unknown schedule id: $1" >&2; return 1 ;;
   esac
@@ -291,7 +332,8 @@ schedule_xml() {
 plist_xml() {
   local agent="$1" task="$2" sched="$3" kind="$4" target="${5:-}"
   local agent_dir="$BORG_ROOT/$agent"
-  local logdir="$agent_dir/.claude/scheduled/logs"
+  local logdir
+  logdir="$(log_dir_for "$agent")"
   local arguments
   case "$kind" in
     prompt)
@@ -392,7 +434,7 @@ for row in "${TASKS[@]}"; do
   # launchd opens StandardOutPath/StandardErrorPath before starting the target,
   # so a newly added agent task needs its ignored log directory to exist before
   # the first load. --print remains strictly read-only.
-  [[ "$MODE" == "print" ]] || mkdir -p "$BORG_ROOT/$agent/.claude/scheduled/logs"
+  [[ "$MODE" == "print" ]] || mkdir -p "$(log_dir_for "$agent")"
   case "$kind" in
     prompt)
       # Deliberately a warning, not an error, unlike an undefined schedule id.
