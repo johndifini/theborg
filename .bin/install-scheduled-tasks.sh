@@ -62,6 +62,20 @@ log_dir_for() {
   fi
 }
 
+# What a `script` job's plist runs. Studio jobs run the script in place. On any
+# other role the installer copies it to ~/.local/libexec/theborg/ and the plist
+# runs that copy: on the MacBook, launchd's /bin/bash got "Operation not
+# permitted" opening the script inside the Drive-synced workspace (2026-12-06),
+# though the same file ran from Terminal. Re-run the installer after changing a
+# script so the copy stays current.
+script_path_for() {
+  if [[ "$ROLE" == "studio" ]]; then
+    printf '%s\n' "$BORG_ROOT/$1"
+  else
+    printf '%s\n' "$HOME/.local/libexec/theborg/$(basename "$1")"
+  fi
+}
+
 # Task table: <agent>|<task-name>|<schedule-id>|<kind>[|<target>]
 # task-name becomes the launchd label com.theborg.<task-name>. schedule-id is
 # expanded by schedule_xml() below. kind is one of:
@@ -348,7 +362,7 @@ plist_xml() {
       ;;
     script)
       arguments="        <string>/bin/bash</string>
-        <string>$BORG_ROOT/$target</string>"
+        <string>$(script_path_for "$target")</string>"
       ;;
     *) echo "unknown task kind: $kind" >&2; return 1 ;;
   esac
@@ -456,6 +470,14 @@ for row in "${TASKS[@]}"; do
       fi
       source_file="$BORG_ROOT/$target"
       [[ -f "$source_file" ]] || echo "warning: script not found for $task: $source_file" >&2
+      run_file="$(script_path_for "$target")"
+      if [[ "$run_file" != "$source_file" && "$MODE" != "print" ]]; then
+        if [[ -f "$source_file" ]]; then
+          mkdir -p "$(dirname "$run_file")"
+          install -m 755 "$source_file" "$run_file"
+          echo "copied $target -> $run_file"
+        fi
+      fi
       ;;
     *) echo "unknown task kind: $kind" >&2; exit 1 ;;
   esac
