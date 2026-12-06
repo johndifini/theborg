@@ -40,7 +40,7 @@ first and confirm afterward.
 
 The conflict is mostly hypothetical, which is the point: this is a static
 generator whose `src/` "must remain offline" and whose `dist/` inventory is
-exactly six files. A dossier build should almost never need an external service
+the fixed list in `AGENTS.md`. A dossier build should almost never need an external service
 at all. If you find yourself reaching for one, that is a signal to stop and ask
 — not a signal to load `marketplace`.
 
@@ -52,7 +52,7 @@ project on that basis.
 
 `vercel.json` here is not an unconsidered default: `npm run verify-deployment`
 asserts against the Vercel build contract, route headers, upload allowlist, and
-the exact six-file served inventory. Swapping in `@vercel/config` adds a runtime
+the exact served inventory listed in `AGENTS.md`. Swapping in `@vercel/config` adds a runtime
 dependency to a deliberately offline project and moves a verified contract into
 executable TypeScript.
 
