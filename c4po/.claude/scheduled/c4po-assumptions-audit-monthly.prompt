@@ -110,12 +110,61 @@ where applicable:
 Do not repeat the lint audit's whole-workspace conformance scan here. This stage
 governs inventoried memory and its generated relationships.
 
+STAGE 4A — PROMPT-AUDIT LEADS. Run Claude Code's `/doctor prompt-audit` once, as a
+read-only child, to find instruction text that no longer fits the current model,
+the repository, or another instruction file. Its findings are leads for STAGE 5,
+not verdicts. It reads every instruction file in one pass, so it reaches drafts
+that the bounded STAGE 5 cohort has not yet opened. A headless run was verified on
+2026-12-05: it never stopped for input and made no edits, and it took 6.5 minutes
+and about $4.6 at Opus with high effort.
+
+Launch it from a script, because the headless Bash checker refuses `$VAR` and
+compound commands. Write `<work dir>/prompt-audit.sh` and run
+`bash <work dir>/prompt-audit.sh` in the foreground. Never end your turn while it
+runs. The script `cd`s to `${BORG_ROOT}` and runs this exact command, with
+stdin from `/dev/null` and stdout and stderr sent to files in the work directory:
+
+  claude -p "/doctor prompt-audit" --model opus --effort high
+    --permission-mode default --strict-mcp-config --no-session-persistence
+    --output-format json
+    --allowedTools Read Glob Grep "Bash(git log:*)" "Bash(git blame:*)"
+      "Bash(git show:*)" "Bash(git ls-files:*)" "Bash(ls:*)" "Bash(wc:*)"
+    --disallowedTools Edit Write NotebookEdit
+
+The script also starts a watchdog that kills the child after 20 minutes, and it
+writes the child's exit status to `<work dir>/prompt-audit.exit`. Do not use
+`$BORG_CHILD_CMD` here. That command exists to let a child write, and this child
+must not: under `--permission-mode default`, a tool outside the allowlist is
+simply denied, so the child stays read-only with no permission prompt to answer.
+Do not add `find`, which can delete, or any other writing command to the
+allowlist.
+
+The report is the `result` field of the JSON output. If the child exits
+non-zero, times out, or returns no report, record the module as `unavailable`
+with a one-line reason, then continue the audit. Never treat a failed run as a
+clean one.
+
+Map each finding before using it:
+- an `H*` (high) or `M*` (medium) finding on a tracked, non-ignored path → that
+  path's canonical audit unit is implicated for STAGE 5 priority 2, and the
+  finding is evidence for its STAGE 6 verdict (normally `UPDATE`);
+- a flag that needs the user's decision → evidence toward `RECONSIDER` if the
+  unit is selected;
+- a finding the report keeps on purpose → no lead;
+- plugin or worktree flags → outside the inventory: one count line, routed to
+  `/vet-skill` or `/git-cleanup`.
+Re-check every lead against the current file before relying on it. Before naming
+a finding's path, check it with `git check-ignore`. A finding on a gitignored
+path, `CLAUDE.local.md`, or `.private/` is private in scheduled mode: count it,
+never name it or quote it, and point the user to `/audit-assumptions`.
+
 STAGE 5 — SELECT DEEP-REVIEW CANDIDATES. Every artifact participates in STAGES
 2-4, but full contents are opened only for selected semantic audit units. Select
 public canonical artifacts in this order:
 
 1. new or materially changed since the prior successful snapshot;
-2. critical/high-risk records and artifacts implicated by a mechanical finding;
+2. critical/high-risk records and artifacts implicated by a mechanical finding
+   or a STAGE 4A lead;
 3. reviewed records whose cadence or event trigger makes review due;
 4. a rotating cohort of lower-risk knowledge pages so every page remains within
    its maximum substantive-review interval.
@@ -546,6 +595,13 @@ Format:
       Permission: {tier}
     ...
     (write `none` when there are none)
+
+  Prompt audit: {ran|unavailable: reason}
+    Leads: {H} high, {M} medium, {F} flags; {S} selected for semantic review;
+      {D} deferred
+    Private or ignored-path findings: {count}, paths withheld (omit when zero)
+    Outside the inventory: {plugin/worktree counts and routing} (omit when none)
+    (leads count toward N flagged only through the verdicts they produce)
 
   Semantic reviews
     {public artifact id/path}: {VERDICT}
