@@ -12,7 +12,7 @@ Read and follow the instructions in
 Treat every occurrence of `${BORG_ROOT}` in that file as the repo root — the
 output of `git rev-parse --show-toplevel` (the `theborg` directory).
 
-Six overrides for interactive invocation:
+Seven overrides for interactive invocation:
 1. Skip **STAGE 1 — GATE** entirely — do not check the state file. An interactive run
    should always execute, regardless of whether the scheduled job already ran
    this month.
@@ -36,6 +36,14 @@ Six overrides for interactive invocation:
    finish discovery, validation, review, and remediation planning successfully
    before any write. `propose_patch`, `approval_required`, and `prohibited`
    actions retain their report-only behavior.
+7. In **STAGE 4A — PROMPT-AUDIT LEADS**, reuse a recent report instead of
+   starting a new child. Use the report the user names, or else the newest
+   `${BORG_ROOT}/tmp/prompt-audit-*/report.md` that is at most 31 days old.
+   Say which report you used and its date. If none qualifies, run the child
+   exactly as STAGE 4A describes. The mapping rules apply unchanged. Because
+   override 2 applies here, private and ignored-path findings may be named in
+   this session. A finding that a later commit already fixed is counted as
+   fixed, not as a lead.
 
 For `--apply`, create a unique work directory under `${BORG_ROOT}/tmp/`, write
 the validated candidate snapshot there, then use only the deterministic gate:
