@@ -47,6 +47,8 @@ Jobs notify the user by **email** via `.bin/notify-email.sh <agent> [subject]` (
 
 **A run that hangs is killed and reported, not left running.** Each run has a wall-clock limit: 60 minutes by default, 6 hours for the backlog burndown, and overridable per task with `TIMEOUT=` in its `.conf` sidecar (`90s`, `45m`, `2h`; a bare number means minutes; `0` disables the limit). When the limit expires, the runner sends SIGTERM to the harness's whole process tree, then SIGKILL after a 30-second grace period. It writes a `TIMEOUT` line to the task log and exits 124. The email subject is `scheduled task TIMED OUT, did not complete: <task>`. The limit exists because a hung run blocks more than itself: launchd will not start a job that is still running, so the hang also silently skips the job's next firing.
 
+**A one-shot job fires once and is retired by the scheduler, not by itself.** Give a task the schedule id `once-YYYY-MM-DD-HH-MM`. No per-job schedule case is needed, and the installer rejects a date that does not exist. launchd's calendar entries have no year, so the generated plist runs any job kind behind `.bin/run-oneshot.sh`. When the job fires, the wrapper deletes the plist before the run starts, so a failure, a timeout, or a SIGKILL cannot leave the job registered. A firing more than 30 days after the date is next year's re-fire; the wrapper skips it without running anything. A manual run before the date leaves the job registered. Once the date has passed, the installer stops writing the job's plist, deletes a leftover one, and under `--load` boots the job out unless it is running at that moment. A one-shot is retired whether its run succeeded or failed: launchd would not fire it again before next year anyway. A failed run's email says the job is retired, so rerun it by hand. A one-shot task must never `launchctl bootout` its own label. launchd SIGKILLs a job that does, before any later cleanup step runs (2026-12-07). The task row, prompt and script stay behind as inert history until deleted by hand.
+
 For model-job details, see `<agent>/.claude/scheduled/<label>.prompt`; the CLI updater is defined in `.bin/run-cli-update.sh`.
 
 ### c4po
@@ -87,7 +89,7 @@ Installed on the MacBook, not the Studio, with `bash .bin/install-scheduled-task
 
 ² Fired on the primary day plus the next day as a retry window in case the machine was asleep. The prompt enforces once-per-ISO-week execution via a state file.
 
-³ Paused for a ~4-month account rebalance via `launchctl disable`, so the row stays in the installer's task table and its plist stays current, but `--load` skips the bootstrap instead of failing. A private one-shot job fires 2026-12-06 to ask whether to resume; re-enabling is deliberately manual:
+³ Paused for a ~4-month account rebalance via `launchctl disable`, so the row stays in the installer's task table and its plist stays current, but `--load` skips the bootstrap instead of failing. A private one-shot job was due 2026-12-06 to ask whether to resume; re-enabling is deliberately manual:
 ```
 launchctl enable gui/$(id -u)/com.theborg.financial-mgr-warrenbotfett-daily-market-scan
 .bin/install-scheduled-tasks.sh --load

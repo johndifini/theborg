@@ -269,8 +269,14 @@ schedule_xml() {
       ;;
     # One-shot: launchd has no "run once" flag and StartCalendarInterval has no
     # year component, so a Month+Day entry fires on that date every year and the
-    # job stays loaded until something boots it out. One-shot tasks are expected
-    # to remove themselves — plist, task row, and their own files — on the run.
+    # job stays loaded until something boots it out. Any once-YYYY-MM-DD-HH-MM id
+    # works through the generic once-* case below, with no per-job case to add.
+    # plist_xml() puts .bin/run-oneshot.sh in front of every one-shot job, of any
+    # kind. It retires the job when it fires, and the main loop below stops
+    # installing a one-shot whose time has passed. A one-shot task must NOT try
+    # to remove itself: launchd SIGKILLs a job that boots out its own label (see
+    # run-oneshot.sh). The two dated cases that follow predate the generic case,
+    # which renders them identically; they are kept as inert history.
     once-2026-12-06-09-00)
       printf '    <key>StartCalendarInterval</key>\n'
       cal_entry "Month=12" "Day=6" "Hour=9" "Minute=0"
@@ -278,6 +284,22 @@ schedule_xml() {
     once-2026-12-07-09-00)
       printf '    <key>StartCalendarInterval</key>\n'
       cal_entry "Month=12" "Day=7" "Hour=9" "Minute=0"
+      ;;
+    # The wrapper's --spent mode is the one validator of an id: it exits 0 or
+    # 1 (passed or not) for a real date and 64 for a malformed or impossible
+    # one, such as 02-30. Validating here, at install time, matters because
+    # an id the wrapper rejects at fire time fails into launchd.err and no
+    # email goes out.
+    once-*)
+      local oneshot_rc=0
+      bash "$BORG_ROOT/.bin/run-oneshot.sh" --spent "$1" 2>/dev/null || oneshot_rc=$?
+      if (( oneshot_rc > 1 )) || ! [[ "$1" =~ ^once-[0-9]{4}-([0-9]{2})-([0-9]{2})-([0-9]{2})-([0-9]{2})$ ]]; then
+        echo "malformed one-shot schedule id: $1 (expected once-YYYY-MM-DD-HH-MM, a real date)" >&2
+        return 1
+      fi
+      printf '    <key>StartCalendarInterval</key>\n'
+      cal_entry "Month=$((10#${BASH_REMATCH[1]}))" "Day=$((10#${BASH_REMATCH[2]}))" \
+        "Hour=$((10#${BASH_REMATCH[3]}))" "Minute=$((10#${BASH_REMATCH[4]}))"
       ;;
     weekly-sun-06-00)
       printf '    <key>StartCalendarInterval</key>\n    <dict>\n'
@@ -366,6 +388,16 @@ plist_xml() {
       ;;
     *) echo "unknown task kind: $kind" >&2; return 1 ;;
   esac
+  # A one-shot of any kind runs behind .bin/run-oneshot.sh, which retires the
+  # job and then execs the command above unchanged. Other jobs' arguments are
+  # untouched.
+  if [[ "$sched" == once-* ]]; then
+    arguments="        <string>/bin/bash</string>
+        <string>$(script_path_for .bin/run-oneshot.sh)</string>
+        <string>$sched</string>
+        <string>com.theborg.$task</string>
+$arguments"
+  fi
   # Capture the schedule block before emitting. Interpolating
   # $(schedule_xml ...) straight into the heredoc below discards its exit
   # status, so an unknown id produced a plist with no StartCalendarInterval at
@@ -449,14 +481,52 @@ for row in "${TASKS[@]}"; do
   # so a newly added agent task needs its ignored log directory to exist before
   # the first load. --print remains strictly read-only.
   [[ "$MODE" == "print" ]] || mkdir -p "$(log_dir_for "$agent")"
+
+  # A one-shot whose time has passed has fired, or was missed while the machine
+  # was off; launchd would not fire it again until the same date next year.
+  # Either way it is retired, not installed: no plist is written, a leftover one
+  # is removed, and --load boots it out. That is safe here because the installer
+  # runs outside the job; the job cannot do it for itself (see run-oneshot.sh).
+  # A job that is running right now is left loaded, so an install never kills
+  # it. Its row and files stay as inert history until someone deletes them.
+  if [[ "$sched" == once-* ]] && bash "$BORG_ROOT/.bin/run-oneshot.sh" --spent "$sched"; then
+    oneshot_label="com.theborg.$task"
+    oneshot_dest="$LAUNCH_AGENTS/$oneshot_label.plist"
+    echo "note: one-shot $oneshot_label ($sched) is past its date; retired, not installed. If it never ran, run it by hand." >&2
+    if [[ "$MODE" != "print" && -f "$oneshot_dest" ]]; then
+      rm -f "$oneshot_dest"
+      echo "removed $oneshot_dest"
+    fi
+    if [[ "$MODE" == "load" ]]; then
+      oneshot_pid="$(launchctl list 2>/dev/null | awk -v l="$oneshot_label" '$3 == l { print $1 }')"
+      if [[ -n "$oneshot_pid" && "$oneshot_pid" != "-" ]]; then
+        echo "note: $oneshot_label is running now (pid $oneshot_pid); leaving it loaded" >&2
+      elif [[ -n "$oneshot_pid" ]]; then
+        launchctl bootout "gui/$UID_N/$oneshot_label" 2>/dev/null || true
+        echo "unloaded $oneshot_label"
+      fi
+    fi
+    continue
+  fi
+  # The wrapper itself runs from the same place as a script job's script, so
+  # off the Studio it needs the same copy outside the synced workspace.
+  if [[ "$sched" == once-* && "$MODE" != "print" ]]; then
+    oneshot_run="$(script_path_for .bin/run-oneshot.sh)"
+    if [[ "$oneshot_run" != "$BORG_ROOT/.bin/run-oneshot.sh" ]]; then
+      mkdir -p "$(dirname "$oneshot_run")"
+      install -m 755 "$BORG_ROOT/.bin/run-oneshot.sh" "$oneshot_run"
+      echo "copied .bin/run-oneshot.sh -> $oneshot_run"
+    fi
+  fi
+
   case "$kind" in
     prompt)
       # Deliberately a warning, not an error, unlike an undefined schedule id.
       # A missing .prompt still yields a structurally valid plist whose failure
-      # is loud at fire time (the runner exits non-zero into launchd.err),
-      # and it is the expected steady state for a fired one-shot, which deletes
-      # its own prompt and leaves its row stale by design. An undefined
-      # schedule id is the opposite: valid-looking plist, silent forever.
+      # is loud at fire time (the runner exits non-zero into launchd.err). A
+      # fired one-shot never reaches this check: it is retired above. An
+      # undefined schedule id is the opposite: valid-looking plist, silent
+      # forever.
       source_file="$BORG_ROOT/$agent/.claude/scheduled/$task.prompt"
       [[ -f "$source_file" ]] || echo "warning: prompt not found for $task: $source_file" >&2
       ;;

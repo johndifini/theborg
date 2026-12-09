@@ -73,9 +73,8 @@ job ran. Format:
   installment to pay and confirm, the harvesting decision to make before
   December 31, or the open workpaper item to take to the CPA. Cite private
   figures by reference to the workpaper section, never inline in this prompt
-  file. This job is a one-shot that removes itself in STEP 7, so never suggest
-  scheduling or re-running it. Keep this section last: the STEP 7 self-removal
-  confirmation line goes immediately BEFORE it, not after.
+  file. This job is a one-shot that the scheduler retires when it fires, so never
+  suggest scheduling or re-running it. Keep this section last.
 Specifics belong in the email — it goes only to the user's own address — but never in a
 tracked file.
 
@@ -84,18 +83,9 @@ December actuals: revise §4, §5 and §6, update the conclusion block at the to
 dated line recording that this re-check ran. Preserve the source-attribution discipline the
 workpaper already uses — mark what was read from a document versus what is projected.
 
-STEP 7: Remove this one-shot job so it cannot fire again. launchd's
-StartCalendarInterval has no year component, so `Month=12 Day=7` would otherwise match
-again on 2026-12-07 + 1 year. In order:
-1. `launchctl bootout gui/$(id -u)/com.theborg.financial-mgr-warrenbotfett-q4-withholding-recheck` (ignore errors)
-2. `rm -f "$HOME/Library/LaunchAgents/com.theborg.financial-mgr-warrenbotfett-q4-withholding-recheck.plist"`
-3. Delete the task's row from `${BORG_ROOT}/.private/scheduled-tasks/personal.tasks`
-4. Delete `${BORG_ROOT}/financial-mgr-warrenbotfett/.claude/scheduled/financial-mgr-warrenbotfett-q4-withholding-recheck.prompt`,
-   `${BORG_ROOT}/financial-mgr-warrenbotfett/.claude/commands/q4-withholding-recheck.md`, and the
-   `once-2026-12-07-09-00` case from `${BORG_ROOT}/.bin/install-scheduled-tasks.sh`
-Confirm the removal in the STEP 5 email body (a line immediately before the closing
-`## Suggested Next Prompt` section, so that section stays last) so a silent failure to
-self-remove is visible.
+Do not try to remove this job yourself (no `launchctl bootout`, no deleting its plist,
+task row, or files). In a scheduled run, `.bin/run-oneshot.sh` retired it before the run
+started, and a launchd job that boots out its own label is SIGKILLed on the spot.
 
 Boundaries: this is preparation for CPA review, not a filing determination. The character of
 the transaction described in §1 of the workpaper — see the character evidence in §9 and the

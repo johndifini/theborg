@@ -1,6 +1,8 @@
 #!/bin/bash
 # Wrapper invoked by launchd to run a scheduled task in an agent's working dir.
 # Usage: run-scheduled-task.sh <agent-dir> <prompt-file>
+# A one-shot job reaches this runner through .bin/run-oneshot.sh, which retires
+# it first and sets BORG_ONESHOT; this runner never deregisters a job itself.
 set -euo pipefail
 
 # The whole body lives in main() so bash parses it before executing any of it.
@@ -664,6 +666,14 @@ if [[ $STATUS -ne 0 ]]; then
       echo
     else
       echo "Scheduled task '$TASK_NAME' exited $STATUS."
+      echo
+    fi
+    # Set by .bin/run-oneshot.sh, which retired this job before it ran. The
+    # "next scheduled firing" the lines above count on will never come.
+    if [[ -n "${BORG_ONESHOT:-}" ]]; then
+      echo "This is a one-shot job ($BORG_ONESHOT). It was retired when it fired, so"
+      echo "launchd will not run it again, failed or not. If its result is still"
+      echo "needed, run it by hand: its interactive slash command, or this runner."
       echo
     fi
     echo "  agent:   $AGENT_NAME"
