@@ -12,11 +12,8 @@ Read and follow the instructions in
 Treat every occurrence of `${BORG_ROOT}` in that file as the repo root — the
 output of `git rev-parse --show-toplevel` (the `theborg` directory).
 
-Three overrides for interactive invocation:
+Two overrides for interactive invocation:
 1. STEP 5 — do NOT pipe to `notify-email.sh`. Instead, output the report directly into
    this session, including the case where nothing needs to change, so the run is legible.
 2. SKIP STEP 6 entirely — do not write the workpaper. Report the revised figures to the
    session instead, and let the user decide whether to commit them.
-3. SKIP STEP 7 entirely — do not boot out the launchd job, delete its plist, or remove the
-   prompt, this command, the task row, or the installer's schedule case. An interactive
-   run must not dismantle the scheduled job that has not yet fired.
