@@ -18,6 +18,7 @@ INGESTING.md                                  -- the ingest procedure. Read befo
 AUDITING.md                                   -- the wiki audit procedure. Read when asked to audit.
 template/                                     -- AGENTS.md / CLAUDE.md every sub-wiki uses (symlinked)
 check-index-links.rb                          -- validates every local link in every generated wiki page
+docs-changes.rb                               -- read-only report of how docs/ differs from docs-manifest.tsv; INGESTING.md and AUDITING.md run it
 .claude/commands/ingest.md                    -- `/ingest`: run INGESTING.md over all of docs/
 ../knowledge-base/AGENTS.md                   -- the knowledge base's own rules, read by every agent there
 ../knowledge-base/docs/                       -- human working docs; never edit their contents

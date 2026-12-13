@@ -12,7 +12,7 @@ controller.
 ## Public/private boundary
 
 - Build and test only files below this directory. Never read, import, link, or
-  copy from `ari/.private/` or any absolute local path.
+  copy from `../.private/` (Ari's private directory) or any absolute local path.
 - Use synthetic data in examples and tests. Real career facts require Ari's
   private-provenance workflow and explicit candidate approval before a tracked
   write.
@@ -33,8 +33,11 @@ controller.
 
 ## Structure and generated files
 
+- `README.md` is the project overview.
 - `docs/HANDOFF.md`, `docs/IMPLEMENTATION-PLAN.md`, and `docs/adr/` are the
   authoritative handoff, phase plan, and architectural decisions.
+- `docs/DEPLOYMENT.md` is the deployment procedure.
+- `.claude/rules/` holds this project's scoped rules.
 - `schemas/` defines every versioned public and private-sidecar contract and
   rejects unknown properties.
 - `content/` is the only production corpus input; load records in stable ID

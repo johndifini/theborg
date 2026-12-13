@@ -11,6 +11,9 @@ knowledge base as a whole.
 
 ## How projects compile
 
+Paths in this section are relative to `knowledge-base/` (two levels up), not to this
+file; `knowledge-mgr-cerebruh/` is at the workspace root.
+
 - `docs/projects/<project>/` maps one to one to `generated-wikis/projects/<project>/`.
   Every doc in the folder feeds that sub-wiki and no other, and that sub-wiki cites no doc
   from outside the folder.

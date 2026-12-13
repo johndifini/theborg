@@ -54,6 +54,9 @@
 # captures artifacts. Scan them with .bin/tests/audit-privacy-scan.py and compare
 # the recorded before/after tree manifests.
 
+# Body in main() so a rewrite of this file mid-run cannot shift what bash
+# reads next (LINT.md -> Scheduled tasks).
+main() {
 set -euo pipefail
 
 MODE=full
@@ -377,3 +380,6 @@ echo "      python3 $BORG_ROOT/.bin/tests/audit-privacy-scan.py --profile log \\
 echo "        $OUTDIR/out/run.log $OUTDIR/out/trace.txt"
 
 exit $STATUS
+}
+
+main "$@"; exit $?
