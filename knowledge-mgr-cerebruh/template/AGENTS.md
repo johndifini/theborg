@@ -11,6 +11,8 @@ wiki/index.md -- table of contents for this sub-wiki
 wiki/log.md   -- append-only record of all operations performed by the LLM
 ../           -- the directory containing all sub-wikis (generated-wikis/, or generated-wikis/projects/ for a project)
 ```
+Paths starting with `knowledge-base/` or `knowledge-mgr-cerebruh/` are relative to the workspace root.
+
 The docs this sub-wiki cites live under `knowledge-base/docs/`. Look a cited file name up
 in `knowledge-base/generated-wikis/docs-manifest.tsv` to find its path. A citation that
 includes folders (`2024-07-17 Blood Results/insidetracker-bloodwork-history.pdf`) names a
