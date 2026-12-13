@@ -1,6 +1,6 @@
 ---
 name: docx-editing
-description: "Before writing, reporting on, or delivering a .docx: never rewrite one while a ~$<name>.docx Word lock exists (ask the user to close it); report page count only from Word or a Word-exported PDF; use Avenir Next (never a default Microsoft font) in style defaults and theme fonts; keep sections from splitting across pages with keepNext and cantSplit; send a Word-exported PDF, checking its embedded fonts and re-exporting with Best for printing if it embeds Calibri."
+description: "Before writing, reporting on, or delivering a .docx: never rewrite one while a ~$<name>.docx Word lock exists (ask the user to close it); report page count only from Word or a Word-exported PDF; use Avenir Next (never a default Microsoft font) in style defaults and theme fonts; keep sections from splitting across pages with keepNext and cantSplit; send a Word-exported PDF, checking its embedded fonts and re-exporting with Best for printing if it embeds Calibri; the user does the Word export, never an osascript."
 paths:
   - "**/*.docx"
   - "**/*.dotx"
@@ -37,3 +37,5 @@ paths:
   **Best for printing**: "Best for electronic distribution and accessibility"
   converts on Microsoft's server, which lacks Avenir Next (confirmed
   2026-10-18).
+
+- **The user exports the PDF from Word; don't script it.** Driving Word's Save As PDF with `osascript` hung for 10 minutes on 2026-12-08 and ended in "AppleEvent timed out (-1712)", most likely on a sandbox file-access dialog on the Studio's screen. It wrote no PDF and left Word holding a `~$` lock, which blocks the next .docx write. After editing a .docx, tell the user to export it (Save As → PDF → Best for printing), and check the PDF once they say it's done (`/finalize-resume` step 5).

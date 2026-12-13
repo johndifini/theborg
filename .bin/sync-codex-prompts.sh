@@ -50,12 +50,15 @@ while IFS= read -r source; do
 # demotes those to scope-prefixed workspace-* names -- so the backlog skill
 # silently becomes workspace-backlog for as long as the worktree exists.
 # Observed 2026-08-15, when a concurrent session's worktree took the bridge from
-# 20 skills to 39. Keep comments OUT of the process substitution below: bash
+# 20 skills to 39. The workspace tmp/ is pruned for the same reason: on
+# 2026-12-13 two scratch patch copies of a warren command under
+# tmp/burndown-w50-oneshot/ demoted the real skill to a scope-prefixed name.
+# Keep comments OUT of the process substitution below: bash
 # parses backticks inside it even in a comment, and a stray pair fails the whole
 # command at expansion time while `bash -n` still passes.
 done < <(
   find "$BORG_ROOT" \
-    \( -path "$BORG_ROOT/.git" -o -path "$BORG_ROOT/bernard" \
+    \( -path "$BORG_ROOT/.git" -o -path "$BORG_ROOT/bernard" -o -path "$BORG_ROOT/tmp" \
        -o -path '*/.claude/worktrees' \
        -o -path '*/.git' -o -path '*/node_modules' -o -path '*/dist' -o -path '*/build' \) -prune \
     -o -type f -path '*/.claude/commands/*.md' -print | LC_ALL=C sort

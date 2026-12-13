@@ -25,13 +25,13 @@ instead, and note that Drive does not honor `.gitignore`, so `repos/` and
 
 Expected permanent entries:
 
-- one `knowledge-base/generated-wikis/*/AGENTS.md` per sub-wiki (13 on
-  2026-11-18) -> `../../../knowledge-mgr-cerebruh/template/AGENTS.md`, and
+- one `knowledge-base/generated-wikis/*/AGENTS.md` per sub-wiki (16 on
+  2026-12-09) -> `../../../knowledge-mgr-cerebruh/template/AGENTS.md`, and
   one per project sub-wiki under `generated-wikis/projects/`. Required
   by `LINT.md`. **Never** replace these with real files to quiet Drive.
 - `.env` -> `~/.borg-secrets/.env`.
 - `<project>/.claude/commands` directory symlinks — currently
-  `repos/waiq/` and `ari/career-dossier/`. Leave them; deleting one breaks
+  `repos/waiq/`, `repos/atm/` and `ari/career-dossier/` (2026-12-13). Leave them; deleting one breaks
   that project's commands.
 - `node_modules/.bin/*` in any JS project (npm creates these).
 
@@ -45,6 +45,8 @@ What *is* worth acting on is a rising count from a source that should not be
 there — usually Swift build caches under `tmp/` (`waiq-*-build`,
 `.swiftpm/cache`, derived data). Those are safe to delete once no process
 holds them; on 2026-08-30 clearing them took `tmp/` from 719M to 3.7M.
+Python venvs under `tmp/` add `bin/python*` symlinks too (7 on 2026-11-27);
+delete stale ones once no process uses them.
 
 Confirm against Drive's own log rather than the dialog, which lags:
 

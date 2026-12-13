@@ -55,6 +55,14 @@ canonical artifact and generated companions, then remove their registry records;
 Git history retains the retired declaration. A missing artifact with a live
 record is a violation, not an archive state.
 
+Delete a record by its key, not by line numbers: drop the block from its
+`  <id>:` line up to the next line at that indent, and confirm with
+`grep -c` that exactly the intended ids are gone. The private overlay has no
+git history, so `cp` it to a `.bak` name first (see below for names that pass
+coverage). `validate` does not catch a half-deleted neighbour; only the
+`discover` counts move. On 2026-11-27 two `sed` line-range deletes each took
+one line too many.
+
 Public artifacts belong in `MEMORY-INVENTORY.yaml`. If an artifact's path or
 rationale is sensitive, its record belongs only in the owning agent's gitignored
 `<owner>/.private/memory-inventory.yaml` overlay; never copy those facts into the
