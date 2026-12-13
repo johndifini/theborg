@@ -138,7 +138,14 @@ confirm the operative language against the scan — a draft that predates execut
 is not the executed instrument.
 
 `pdftoppm` and `tesseract` are **not installed** on this machine, so OCR recipes in
-older notes do not run. Extract the embedded page images instead — a scan is
+older notes do not run. macOS Vision OCR does work here: render each page with
+PDFKit at scale ~3 and run `VNRecognizeTextRequest` (recognitionLevel
+`.accurate`) from a Swift script (verified 2026-12-05 on a 24-page scan, first
+try). Use it to diff a whole scanned instrument against a text copy. Keep the
+OCR text of a private scan out of the Drive-mirrored `tmp/` (use `$TMPDIR` or
+the owning agent's `.private/`), and still confirm every section number, date
+and dollar figure against the page image. To read pages one at a time instead,
+extract the embedded page images — a scan is
 typically one JPEG per page:
 
 ```python

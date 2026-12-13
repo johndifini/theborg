@@ -116,3 +116,5 @@ Read `<absolute path>` first, verify its git and filesystem snapshot against the
 workspace, then continue from `## Next actions`. Preserve unrelated changes and do not
 assume the prior transcript is available.
 ```
+
+If the reply adds anything beyond this block, end with a short `## Recap` per the workspace closing-sections rule.

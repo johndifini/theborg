@@ -7436,3 +7436,75 @@ artifacts:
     review:
       last_reviewed: null
     related: []
+
+  c4po-agents-skills-git-icon-ref-error-skill:
+    path: c4po/.agents/skills/git-icon-ref-error/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: c4po
+    scope: c4po
+    canonical_ref: c4po-claude-rules-git-icon-ref-error
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-claude-rules-git-icon-ref-error:
+    path: c4po/.claude/rules/git-icon-ref-error.md
+    type: scoped_rule
+    status: draft
+    owner: c4po
+    scope: c4po
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-agents-skills-retro-resume-is-a-fresh-session-skill:
+    path: c4po/.agents/skills/retro-resume-is-a-fresh-session/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: c4po
+    scope: c4po
+    canonical_ref: c4po-claude-rules-retro-resume-is-a-fresh-session
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-claude-rules-retro-resume-is-a-fresh-session:
+    path: c4po/.claude/rules/retro-resume-is-a-fresh-session.md
+    type: scoped_rule
+    status: draft
+    owner: c4po
+    scope: c4po
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []
+
+  financial-mgr-warrenbotfett-agents-skills-live-quote-sources-skill:
+    path: financial-mgr-warrenbotfett/.agents/skills/live-quote-sources/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: financial-mgr-warrenbotfett
+    scope: financial-mgr-warrenbotfett
+    canonical_ref: financial-mgr-warrenbotfett-claude-rules-live-quote-sources
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  financial-mgr-warrenbotfett-claude-rules-live-quote-sources:
+    path: financial-mgr-warrenbotfett/.claude/rules/live-quote-sources.md
+    type: scoped_rule
+    status: draft
+    owner: financial-mgr-warrenbotfett
+    scope: financial-mgr-warrenbotfett
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []

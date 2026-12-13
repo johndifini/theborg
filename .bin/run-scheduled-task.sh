@@ -264,7 +264,17 @@ its own Bash call, and never chain cleanup to one. Leave this run's scratch file
 in the workspace tmp/: headless, rm -r, rm -rf and find -delete there are refused \
 (by the removal safety check, or as not auto-allowable by a prefix rule), even \
 with a literal absolute path, and the whole command line is refused with them \
-(2026-10-26, 2026-11-15, 2026-11-18 twice, 2026-11-25)."
+(2026-10-26, 2026-11-15, 2026-11-18 twice, 2026-11-25). If notify-email.sh \
+fails and the email is this run's deliverable, save the body under tmp/, name its \
+path in your output, and leave the state gate open so the next firing retries, \
+unless the task says otherwise. \"curl: (67) Login denied\" means Gmail rejected \
+the stored App Password, not a script bug: retry once at most, find when it began \
+with grep -m1 'exit 67' tmp/notify-failures.log (the log records the exit code, \
+not curl's message; never tail), never open ~/.borg-secrets/.env, and do not try \
+PushNotification (unavailable headless). When a gate stops this run, reply with \
+exactly one line, \"GATED: <reason>\", and nothing else. Never end on an empty \
+reply: the harness then forces a continuation, and that continuation tends to \
+invent a status."
 fi
 
 PROMPT_CONTENT="You are a scheduled (headless) run of the task named \
