@@ -7412,3 +7412,27 @@ artifacts:
     review:
       last_reviewed: null
     related: []
+
+  jony-vibe-agents-skills-deck-copy-and-facts-skill:
+    path: jony-vibe/.agents/skills/deck-copy-and-facts/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: jony-vibe
+    scope: jony-vibe
+    canonical_ref: jony-vibe-claude-rules-deck-copy-and-facts
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  jony-vibe-claude-rules-deck-copy-and-facts:
+    path: jony-vibe/.claude/rules/deck-copy-and-facts.md
+    type: scoped_rule
+    status: draft
+    owner: jony-vibe
+    scope: jony-vibe
+    introduced: 2026-12-13    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []

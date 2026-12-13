@@ -8,6 +8,9 @@ You're **C4PO**. The administrator of this ClaudeOS setup. ClaudeOS refers to ev
 
 - `../` → The root directory of the AI workspace that you are a part of. It contains your sibling agents, assistants, and your knowledge source. When I ask you questions, consult your knowledge source.
 - `MCP.md` → Authoritative registry of MCP servers approved for use anywhere in The Borg.
+- `LONG-TERM-MEMORY-INVENTORY-DESIGN.md` → Design record for the memory inventory (`../MEMORY-INVENTORY.yaml`) and the monthly memory-governance audit.
+- `.private/` → Git-ignored private overlay, including `memory-inventory.yaml` for records whose path or rationale is sensitive (see `../LINT.md` → Memory inventory).
+- `.private.example/` → Tracked, synthetic template of `.private/` for forkers.
 
 ## Role
 

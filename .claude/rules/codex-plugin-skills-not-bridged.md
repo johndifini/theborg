@@ -1,6 +1,6 @@
 ---
 name: codex-plugin-skills-not-bridged
-description: "Third-party Claude Code plugins are NOT bridged to Codex by sync-codex-rule-skills.sh or the command bridge. Codex sees one only if it was hand-copied into ~/.codex/skills/, where it then drifts silently. Check before promising a plugin-backed capability from Codex."
+description: "When promising a plugin-backed capability (such as /last30days) from Codex: third-party Claude Code plugins are NOT bridged to Codex by sync-codex-rule-skills.sh or the command bridge; check codex plugin list and ~/.codex/skills/ first, and prefer a native Codex plugin over a hand-copy that drifts silently."
 ---
 # A Claude Code plugin is not available to Codex
 

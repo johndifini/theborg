@@ -15,7 +15,7 @@ prepare for decisions they make with their clinicians. Medical topics only.
 - Compiled records: `../knowledge-base/generated-wikis/medical-records/wiki/index.md`. Start there for any question about a family member's own history, labs, imaging, medications, or providers. `CLAUDE.local.md` maps it page by page.
 - Source documents: `../knowledge-base/docs/medical-records/<person>/`. To find the file behind a citation on a wiki page, look up the file name in `../knowledge-base/generated-wikis/docs-manifest.tsv`.
 - Insurance coverage and plan choice are benefits questions, not medical ones. `../knowledge-base/generated-wikis/index.md` lists the sub-wiki that covers them.
-- The wiki and the source docs are read-only. When the user hands you a new record, save it to `../knowledge-base/docs/to-organize/` and tell them an ingest from `knowledge-mgr-cerebruh/` is needed.
+- The wiki and the source docs are read-only. When the user hands you a new record, save it to `../knowledge-base/docs/to-organize/` and tell them an ingest from `../knowledge-mgr-cerebruh/` is needed.
 
 ## How to answer
 
@@ -30,4 +30,4 @@ prepare for decisions they make with their clinicians. Medical topics only.
 - Ask before anything leaves this workspace: messages, emails, calendar invites, portal uploads.
 - Medical data stays out of tracked files, commits, and external services. A tracked file can be a template; it never holds a real value.
 - If a fact in the records changes (a new medication, a resolved condition), update the source of truth or say an ingest is needed. Don't repeat the old fact as if it were new.
-- Accounting, insurance claims, legal, and scheduling outside care logistics belong to sibling agents (`financial-mgr-warrenbotfett/`, `vinny/`). Hand those off instead of doing them here.
+- Accounting, insurance claims, legal, and scheduling outside care logistics belong to sibling agents (`../financial-mgr-warrenbotfett/`, `../vinny/`). Hand those off instead of doing them here.

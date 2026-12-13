@@ -100,8 +100,15 @@ overrides for interactive invocation, referenced by phase name:
    when that is the outcome). For knowledge-base
    candidates, do NOT auto-stage into `knowledge-base/docs/to-organize/`; instead show the proposed source
    file (path + content) and ask before staging it. (Rule / AGENTS.md / skill candidates
-   remain propose-only, exactly as in the scheduled run.) After the digest, go straight to
-   the **RESUME** phase's decision handling: the user is already here, so no resume prompt
-   is needed.
-4. Skip the **RECORD STATE** phase entirely — do not write the state file. An interactive
+   remain propose-only, exactly as in the scheduled run.)
+4. In the **CARRY FORWARD** phase — read and reconcile the pending queue in memory as
+   written, and show it, but do NOT write `c4po-retro-pending.md`. Write it only in the
+   RESUME override below, and only to record an item the user just decided.
+5. In the **RESUME** phase — the user is already here, so no resume prompt is needed, but
+   do NOT use the routine/important split: decide nothing yourself. Ask per item, exactly
+   as in [Process](#process) step 3, including routine items. Apply only the approved
+   ones (with memory-inventory registration and the Codex rule bridge where required),
+   then re-read the pending file and record only the items the user approved or rejected.
+   Leave undecided items pending.
+6. Skip the **RECORD STATE** phase entirely — do not write the state file. An interactive
    run must not move the harvest-window boundary for the next scheduled run.
