@@ -60,6 +60,16 @@ echo 'export CLAUDE_CODE_OAUTH_TOKEN=xxxx' >> ${HOME:?}/.zshenv
 chmod 600 ${HOME:?}/.zshenv
 ```
 
+### Enforce the closing sections
+
+The root `AGENTS.md` asks every substantial reply to end with `## Recap` and, when work is left open, a fenced `## Suggested Next Prompt`. A Claude Code Stop hook checks that before a reply is accepted. It lives in your user settings, outside the repo, so install it on **every Mac that runs Claude sessions here** — the main machine and any second one, such as a MacBook whose copy arrives through Google Drive:
+
+```bash
+bash .bin/install-claude-stop-hook.sh
+```
+
+Run it with `bash`, because Drive can drop executable bits. It merges the hook from `.bin/claude-stop-hook-closing-sections.json` into `~/.claude/settings.json`, leaves every other setting and hook alone, and backs the file up first. It replaces its own earlier copy in place, so it is safe to re-run after the JSON changes. `--print` shows the result without writing, and `--check` reports whether the installed copy is current. The hook only acts in sessions whose working directory is a `theborg` directory or inside one.
+
 ## 4. Configure email notifications
 
 Scheduled jobs report by email — it's the only notification channel, so a job with no email configured is a job you'll never hear from.

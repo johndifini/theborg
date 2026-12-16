@@ -66,7 +66,7 @@ For model-job details, see `<agent>/.claude/scheduled/<label>.prompt`; the CLI u
 
 ### MacBook (`--role macbook`)
 
-Installed on the MacBook, not the Studio, with `bash .bin/install-scheduled-tasks.sh --role macbook --load`. Jobs for this role log to `~/Library/Logs/theborg/` rather than inside the Drive-synced workspace, so two machines never append to the same log. Their scripts run from a copy the installer places in `~/.local/libexec/theborg/`, because launchd's `/bin/bash` gets "Operation not permitted" opening a script inside the synced workspace on the MacBook; re-run the installer after changing one.
+Installed on the MacBook, not the Studio, with `bash .bin/install-scheduled-tasks.sh --role macbook --load`. Jobs for this role log to `~/Library/Logs/theborg/` rather than inside the Drive-synced workspace, so two machines never append to the same log. Their scripts run from a copy the installer places in `~/.local/libexec/theborg/`, because launchd's `/bin/bash` gets "Operation not permitted" opening a script inside the synced workspace on the MacBook; re-run the installer after changing one. Claude sessions on the MacBook also need the closing-sections Stop hook, which this installer does not touch: run `bash .bin/install-claude-stop-hook.sh` there as well as on the Studio (QUICKSTART step 3).
 
 | Label | Schedule | What it does |
 |---|---|---|
