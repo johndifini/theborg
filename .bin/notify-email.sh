@@ -66,14 +66,43 @@ BORG_ROOT_DIR="${BORG_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # so a failure there reached only the transcript: the burndown's plan email
 # failed on 2026-10-21 and 10-28 while the run exited 0. All guarded, like the
 # runner's notify_failed — a broken escalation must not mask the real exit code.
+#
+# The log alone is a circular alert path: the security audit reports it BY
+# EMAIL, so an outage of the channel hides itself. (The Gmail "Login denied"
+# outage from 2026-11-27 ran over two weeks and 60+ lost sends this way —
+# model jobs exit 0 after a failed pipe, so the runner's notify_failed never
+# fired.) So a failure also raises the same macOS desktop notification as the
+# runner's notify_failed, which needs no email. To avoid one alert per send
+# (79 in that outage), $DOWN_MARKER records that the channel is down: the first
+# failure after a success alerts and creates it; a successful send deletes it,
+# so the next outage alerts again.
+#
+# While the marker stands, re-alert at most once a day (marker mtime older than
+# DOWN_REALERT_MIN). A desktop notification is transient and lands on the
+# Studio's screen, which the user often isn't watching (they work from the
+# MacBook too); one missed banner must not mean another silent fortnight. Daily
+# bounds a two-week outage at ~14 alerts instead of one per send.
+DOWN_MARKER="$BORG_ROOT_DIR/tmp/notify-email.down"
+DOWN_REALERT_MIN=1440
 record_failure() {
   local rc=$?
-  (( rc == 0 )) && return 0
+  if (( rc == 0 )); then
+    rm -f "$DOWN_MARKER" 2>/dev/null || true
+    return 0
+  fi
   local what="notify-email.sh exit $rc: ${SUBJECT//[$'\t\n']/ }"
   mkdir -p "$BORG_ROOT_DIR/tmp" 2>/dev/null || true
   printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${BORG_TASK_NAME:-$AGENT}" "$what" \
     >> "$BORG_ROOT_DIR/tmp/notify-failures.log" 2>/dev/null || true
   logger -t borg-notify "$what" 2>/dev/null || true
+  if [[ ! -e "$DOWN_MARKER" ]] \
+     || [[ -n "$(find "$DOWN_MARKER" -mmin +"$DOWN_REALERT_MIN" 2>/dev/null || true)" ]]; then
+    local msg="Email sends are failing (${BORG_TASK_NAME:-$AGENT}, exit $rc). Notifications are being lost; see tmp/notify-failures.log."
+    msg="${msg//[\"\\]/}"
+    osascript -e "display notification \"$msg\" with title \"Borg: notification channel is DOWN\"" \
+      >/dev/null 2>&1 || true
+    printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$what" > "$DOWN_MARKER" 2>/dev/null || true
+  fi
   return "$rc"
 }
 trap record_failure EXIT
