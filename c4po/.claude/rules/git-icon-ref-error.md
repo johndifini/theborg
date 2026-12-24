@@ -15,3 +15,10 @@ new job. If a fetch is blocked now, delete only that file after checking it
 is empty (`[ ! -s "$f" ] && rm -- "$f"`) and re-run the fetch. On
 2026-11-26 a session spent four user turns proposing the job that already
 existed.
+
+The sweep covers only the workspace `.git` and `repos/*/.git`. A scratch clone
+under `tmp/` (a `/vet-skill` checkout, for example) is not swept, and Drive
+seeded one there within five minutes on 2026-12-13. A fetch that fails this way
+leaves the remote-tracking refs stale, so don't carry on past it: delete the
+empty Icon file and re-fetch. Or clone outside the mirror, in `$TMPDIR`, when
+nothing needs to persist.

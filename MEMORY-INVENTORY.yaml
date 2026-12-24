@@ -7461,3 +7461,75 @@ artifacts:
     review:
       last_reviewed: null
     related: []
+
+  c4po-agents-skills-email-outage-recovery-skill:
+    path: c4po/.agents/skills/email-outage-recovery/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: c4po
+    scope: c4po
+    canonical_ref: c4po-claude-rules-email-outage-recovery
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-claude-rules-email-outage-recovery:
+    path: c4po/.claude/rules/email-outage-recovery.md
+    type: scoped_rule
+    status: draft
+    owner: c4po
+    scope: c4po
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-agents-skills-last30days-local-overrides-skill:
+    path: c4po/.agents/skills/last30days-local-overrides/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: c4po
+    scope: c4po
+    canonical_ref: c4po-claude-rules-last30days-local-overrides
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  c4po-claude-rules-last30days-local-overrides:
+    path: c4po/.claude/rules/last30days-local-overrides.md
+    type: scoped_rule
+    status: draft
+    owner: c4po
+    scope: c4po
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []
+
+  bones-agents-skills-patient-portal-reads-in-chrome-skill:
+    path: bones/.agents/skills/patient-portal-reads-in-chrome/SKILL.md
+    type: generated_rule_bridge
+    status: draft
+    owner: bones
+    scope: bones
+    canonical_ref: bones-claude-rules-patient-portal-reads-in-chrome
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    review:
+      last_reviewed: null
+    related: []
+
+  bones-claude-rules-patient-portal-reads-in-chrome:
+    path: bones/.claude/rules/patient-portal-reads-in-chrome.md
+    type: scoped_rule
+    status: draft
+    owner: bones
+    scope: bones
+    introduced: 2026-12-24    # file mtime (untracked; not a history fact)
+    consumers: [claude-code, codex]
+    review:
+      last_reviewed: null
+    related: []
