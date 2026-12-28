@@ -7533,3 +7533,38 @@ artifacts:
     review:
       last_reviewed: null
     related: []
+
+  orchestrator-maestro-agents:
+    path: orchestrator-maestro/AGENTS.md
+    type: always_on_instruction
+    status: draft
+    owner: orchestrator-maestro
+    scope: orchestrator-maestro
+    visibility: public
+    canonicality: canonical
+    introduced: 2026-12-28    # file mtime (untracked; not a history fact)
+    load_mode: always
+    consumers: [claude-code, codex, claude-desktop]
+    review:
+      cadence: monthly
+      last_reviewed: null
+      method: [semantic, best_practice]
+    related: []
+
+  orchestrator-maestro-claude:
+    path: orchestrator-maestro/CLAUDE.md
+    type: compatibility_wrapper
+    status: draft
+    owner: orchestrator-maestro
+    scope: orchestrator-maestro
+    visibility: public
+    canonicality: mirror
+    canonical_ref: orchestrator-maestro-agents
+    introduced: 2026-12-28    # file mtime (untracked; not a history fact)
+    load_mode: always
+    consumers: [claude-code]
+    review:
+      cadence: each_audit
+      last_reviewed: null
+      method: [drift_only]
+    related: []

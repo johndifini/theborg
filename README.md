@@ -12,6 +12,7 @@ This repo is my personal AI workspace, shared in case the patterns, structure, o
 
 ## Directory Structure
 
+- `orchestrator-maestro/` — The orchestrator agent (Maestro). Takes one goal, farms the pieces out to subagents or the right specialist, checks their homework, and comes back with one answer — so I can stop being the project manager of my own AI.
 - `knowledge-mgr-cerebruh/` — The knowledge manager agent. Compiles my working docs into wikis the other agents can actually use, and keeps the two in step.
 - `knowledge-base/` — The shared second brain. `docs/` is mine to scribble in; `generated-wikis/` is the compiled version for agents. Personal knowledge, reusable context, and other things Future Me will definitely forget.
 - `c4po/` — The workspace administrator agent. Handles things like uptime, config, security, monitoring, and general “please don’t let this catch fire” duties.

@@ -4,6 +4,7 @@ The Borg is a standardized AI workspace that turns prompts, institutional knowle
 
 ## Directory Structure
 
+- `orchestrator-maestro/` — An agent that functions as the orchestrator: the user's single point of contact for goals that span agents or need delegation. It briefs workers, judges their results, and returns one answer.
 - `knowledge-mgr-cerebruh/` — An agent that functions as the knowledge manager: compiles the human docs in `knowledge-base/docs/` into the agent-facing wikis in `knowledge-base/generated-wikis/`, answers from them, and audits them.
 - `knowledge-base/` — shared second-brain knowledge base available to every directory of The Borg: `docs/` holds the user's working documents (for humans), `generated-wikis/` their compiled form (for agents). Everything in it is git-ignored except its instruction files and folder placeholders.
 - `c4po/` — An agent that functions as this AI workspace's administrator (uptime, config, security, monitoring)
