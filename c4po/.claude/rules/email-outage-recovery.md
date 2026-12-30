@@ -10,10 +10,21 @@ description: "When notify-email.sh fails with curl (67) Login denied, or email h
   tmp/notify-failures.log`. Only the user can make a new App Password and
   replace its line in the secrets file, with a no-echo `read -rs` in their
   own terminal.
-- After a test send succeeds, re-send only the latest failure per job.
-  Model jobs leave the body under `tmp/` (find it by date and job name); the
-  model-less senders (resume-harvest scan, one-shot reminders, cli-update)
-  keep none, so re-run them. Append "(re-sent)" to the subject.
+- After a test send succeeds, re-send only the latest failure per job. Each
+  failed send is kept in `tmp/notify-failed/` as `<ts>-<task>.md` (the body)
+  and `.meta` (agent, subject, resume command) for 90 days; list them with
+  `grep '^subject=' tmp/notify-failed/*.meta`. From the workspace root:
+
+  ```sh
+  f=tmp/notify-failed/<ts>-<task>
+  m() { sed -n "s/^$1=//p" "$f.meta"; }
+  env -u CODEX_THREAD_ID -u BORG_SESSION_ID BORG_RESUME_CMD="$(m resume)" \
+    .bin/notify-email.sh "$(m agent)" "$(m subject) (re-sent)" < "$f.md"
+  ```
+
+  The `env` part restores the original session's resume footer in place of
+  this session's. Failures before 2026-12-30 have no copy there: model jobs
+  left the body under `tmp/`, and model-less senders must be re-run.
 - Then grep the git-ignored state files for an undelivered flag (`emailed`,
   `email_delivered`) and set it true. Also look for a job whose state was never
   written because its send failed: the December 2026 assumptions audit left its
