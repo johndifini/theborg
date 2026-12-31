@@ -6,7 +6,9 @@ description: "When you need what a podcast episode or YouTube video actually say
 
 - **Publisher transcript first.** Many shows post one. The AI Daily Brief
   serves `https://aidailybrief.ai/e/<YYYY-MM-DD>/transcript.md` (timestamped)
-  and `/e/<YYYY-MM-DD>.md` (notes), verified 2026-11-18.
+  and `/e/<YYYY-MM-DD>.md` (notes), verified 2026-11-18. Also look for
+  `<podcast:transcript url="…">` in the show's RSS feed: two feeds had free
+  VTT files there on 2026-12-28. Fetch them with curl.
 - **yt-dlp captions get HTTP 429 from YouTube here** ("Unable to download
   video subtitles for 'en': HTTP Error 429"), even with `--sleep-subtitles`
   and long pauses: 5 of 6 videos failed on 2026-10-17, and every try on
@@ -17,8 +19,13 @@ description: "When you need what a podcast episode or YouTube video actually say
   transcripts may be this same limit.
 - **No transcript and no captions:** take the episode MP3 from the show's RSS
   `<enclosure>` and transcribe it with `faster-whisper` in a venv under the
-  workspace `tmp/` (`python3.12 -m venv`; it decodes MP3 without ffmpeg).
+  workspace `tmp/` (`python3.12 -m venv`; no ffmpeg needed).
   It is slow, so say so. The Studio has no whisper CLI or ffmpeg.
+  If decoding fails with `unexpected keyword argument 'metadata_errors'`
+  (2026-12-28), skip its decoder: run
+  `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, load the samples
+  with `wave` and numpy as float32 divided by 32768, and pass that array to
+  `transcribe`.
 - **A Spotify `podcast-chapter` page doesn't name its episode.** Match it by
   date against the show's feed, not by topic, and call the match unconfirmed
   until the dates agree. On 2026-11-18 a topic match chose a 2025 episode

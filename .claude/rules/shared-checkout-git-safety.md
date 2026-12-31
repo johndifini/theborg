@@ -76,3 +76,18 @@ When you cannot reach the session that needs to know, escalate to the user in
 the same turn and say plainly what they need to relay and to whom. Do not bury a
 time-critical correction in a status report; a stale belief about push state or
 file ownership is acted on within minutes.
+
+## 4. On the MacBook copy, check the secret scan before committing
+
+Drive drops executable bits, and git skips a hook that isn't executable
+with only a hint. MacBook commits went out unscanned until 2026-12-28.
+
+- Before a commit there: `[ -x .githooks/pre-commit ] && command -v gitleaks || echo STOP`.
+  Restore the hook with `chmod u+x .githooks/pre-commit`.
+- Never commit mode-only changes. Stage named files with
+  `git -c core.fileMode=false add -- <paths>`. A script edited on the
+  MacBook can also lose its bit on the Studio; restore it there with `chmod 755`.
+- GitHub refuses SSH from the MacBook. Leave the remote as it is and push
+  over HTTPS with the gh login:
+  `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push https://github.com/<owner>/<repo>.git HEAD:main`.
+  A push by URL does not update `origin/main`; fetch it afterwards.

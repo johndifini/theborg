@@ -24,5 +24,8 @@ macOS sed is BSD sed and has no `\b`: `sed -i '' -E 's/\bX\b/Y/g'` exits 0
 and replaces nothing (2026-11-26). Use `[[:<:]]X[[:>:]]` or `perl -pi -e`,
 and grep the result.
 
+`git grep -E` has no `\b` on macOS either: it exits 1 as if nothing
+matched. Use `git grep -P` (2026-12-28).
+
 Seen in 15 Claude sessions across atm, waiq, ari, c4po and RANDUG26
 between 2026-09-27 and 2026-11-08.

@@ -24,7 +24,8 @@ Before any rebuild that writes over the existing file:
 3. Port every difference into the generator. Rebuild to scratch and diff again,
    until only re-save noise remains. Only then replace the original.
 4. Do the check, the backup, and the overwrite in one `set -euo pipefail`
-   script that uses absolute paths. On 2026-09-27 a guard with a relative path
+   script (a script file or `bash <<'E'`; typed directly into the Bash tool,
+   `set -e` is ignored) that uses absolute paths. On 2026-09-27 a guard with a relative path
    failed after the working directory reset, and the rebuild overwrote the
    deck anyway.
 

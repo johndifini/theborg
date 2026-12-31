@@ -13,3 +13,5 @@ Once they approve one, these are the gotchas the 2026-08-13, 2026-08-16 and
 - A force-push does not end public access. GitHub keeps serving orphaned commits by SHA (the commit page, raw files, and every fork's URL) until Support purges them. The finding stays open until all of those return 404.
 - File through support.github.com → Repositories → sensitive data purge. State that no fork branch contains the first changed commit. Record the ticket number in the audit state.
 - Clear every worktree or branch that pins the old history. Map a worktree's untracked `.claude/` to `<agent>/.claude/`, not root. Warn its owning session first: removing the worktree deletes that session's cwd.
+- gitleaks does not check commit metadata. List `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u` and replace machine-derived emails with `--mailmap`. Scan merge commits separately with `--log-opts="--all --merges -m"`.
+- A force-push does not touch `refs/pull/*`. List them with `git ls-remote origin 'refs/pull/*'`, and name every affected pull request in the Support request.
