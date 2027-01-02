@@ -7568,3 +7568,20 @@ artifacts:
       last_reviewed: null
       method: [drift_only]
     related: []
+
+  claude-commands-prioritize:
+    path: ".claude/commands/prioritize.md"
+    type: command
+    status: draft
+    owner: workspace
+    scope: workspace
+    visibility: public
+    canonicality: canonical
+    introduced: 2027-01-01    # file mtime (untracked; not a history fact)
+    load_mode: explicit
+    consumers: [claude-code]
+    review:
+      cadence: quarterly
+      last_reviewed: null
+      method: [semantic, usage]
+    related: []
